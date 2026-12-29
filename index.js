@@ -5,17 +5,17 @@ const express = require('express')
 const bcrypt = require('bcryptjs')
 const app = express();
 const multer = require('multer');
-const path = require('path');
+const cloudinary = require('cloudinary').v2;
 
-const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, 'public/uploads/');
-  },
-  filename: function (req, file, cb) {
-    cb(null, Date.now() + path.extname(file.originalname));
-  }
+// Configure Cloudinary
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET
 });
 
+// Use memory storage for multer (temporary)
+const storage = multer.memoryStorage();
 const upload = multer({ storage: storage });
 
 app.set('view engine', 'ejs');
@@ -173,9 +173,24 @@ app.post('/logout', (req, res) => {
 app.post('/admin/posts/create', requireAdmin, upload.single('image'), async (req, res) => {
     const content = req.body.content;
     const title = req.body.title;
-    const image = req.file ? '/uploads/' + req.file.filename : null;
+    let image = null;
 
     try {
+        // Upload to Cloudinary if image exists
+        if (req.file) {
+            const result = await new Promise((resolve, reject) => {
+                const uploadStream = cloudinary.uploader.upload_stream(
+                    { folder: 'blog' },
+                    (error, result) => {
+                        if (error) reject(error);
+                        else resolve(result);
+                    }
+                );
+                uploadStream.end(req.file.buffer);
+            });
+            image = result.secure_url;
+        }
+
         await pool.execute(
             'INSERT INTO posts (title, content, image) VALUES (?, ?, ?)',
             [title, content, image]
@@ -230,15 +245,26 @@ app.post('/admin/posts/edit/:id', requireAdmin, upload.fields([{ name: 'image', 
     const content = req.body.content;
 
     try {
-        // Якщо завантажено нове зображення - використовуємо його, інакше залишаємо старе
+        // If new image uploaded - upload to Cloudinary
         if (req.files && req.files.image) {
-            const image = '/uploads/' + req.files.image[0].filename;
+            const result = await new Promise((resolve, reject) => {
+                const uploadStream = cloudinary.uploader.upload_stream(
+                    { folder: 'blog' },
+                    (error, result) => {
+                        if (error) reject(error);
+                        else resolve(result);
+                    }
+                );
+                uploadStream.end(req.files.image[0].buffer);
+            });
+            const image = result.secure_url;
+
             await pool.execute(
                 'UPDATE posts SET title = ?, content = ?, image = ? WHERE id = ?',
                 [title, content, image, id]
             );
         } else {
-            // Якщо зображення не завантажено - оновлюємо тільки текст
+            // No new image - update only text
             await pool.execute(
                 'UPDATE posts SET title = ?, content = ? WHERE id = ?',
                 [title, content, id]
