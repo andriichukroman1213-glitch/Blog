@@ -90,7 +90,7 @@ node index.js
 
 ## 🌐 Live Demo
 
-**Coming soon:** [https://your-blog.onrender.com](https://your-blog.onrender.com](https://blog-o1xh.onrender.com)
+**Coming soon:** [https://blog-o1xh.onrender.com](https://blog-o1xh.onrender.com)
 
 ## 📝 License
 
