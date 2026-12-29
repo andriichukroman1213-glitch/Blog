@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog - Home</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="/">Home</a>
+      <% if (typeof user !== 'undefined' && user) { %>
+        <% if (user.email === process.env.ADMIN_EMAIL) { %>
+          <a href="/admin">Admin</a>
+        <% } %>
+        <form method="POST" action="/logout" style="display: inline;">
+          <button>Logout</button>
+        </form>
+      <% } else { %>
+        <a href="/login">Login</a>
+        <a href="/register">Register</a>
+      <% } %>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Blog</h1>
+
+    <div class="posts">
+      <% posts.forEach(p => { %>
+        <a href="/post/<%= p.id %>" class="post-card-link">
+          <article class="post-card">
+            <% if (p.image) { %>
+              <img src="<%= p.image %>" alt="<%= p.title %>">
+            <% } %>
+            <h2><%= p.title %></h2>
+            <p><%= p.content.substring(0, 100) %>...</p>
+          </article>
+        </a>
+      <% }) %>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Blog</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Post - Blog</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/admin">Admin</a>
+      <form method="POST" action="/logout" style="display: inline;">
+        <button>Logout</button>
+      </form>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Edit Post</h1>
+
+    <form method="POST" action="/admin/posts/edit/<%= post.id %>" enctype="multipart/form-data">
+      <input type="text" name="title" value="<%= post.title %>" maxlength="200" required>
+      <textarea name="content" required><%= post.content %></textarea>
+
+      <% if (post.image) { %>
+        <p>Current image:</p>
+        <img src="<%= post.image %>" alt="<%= post.title %>" style="max-width: 200px; height: auto;">
+      <% } %>
+
+      <label>Change image (or keep the current one):</label>
+      <input type="file" name="image" accept="image/*">
+
+      <button type="submit">Save</button>
+    </form>
+
+    <a href="/admin">Cancel</a>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Blog</p>
+  </footer>
+</body>
+</html>
